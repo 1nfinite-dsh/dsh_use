@@ -4,8 +4,8 @@
 $ErrorActionPreference = 'Stop'
 
 $dest = Join-Path $HOME '.dsh\ocs-toolkit'
-$here = Split-Path -Parent $PSScriptRoot
-$localRepo = Test-Path (Join-Path $here 'plugin')
+$here = if ($PSScriptRoot) { Split-Path -Parent $PSScriptRoot } else { '' }
+$localRepo = $here -and (Test-Path (Join-Path $here 'plugin'))
 
 Write-Host ''
 Write-Host 'OCS answer toolkit installer' -ForegroundColor Cyan

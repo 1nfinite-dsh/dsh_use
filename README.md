@@ -73,6 +73,20 @@ tools/call install_dsh_plugin
 
 需要 Node.js 18+，以及一个 OpenAI 兼容接口（DeepSeek、硅基流动、通义、OneAPI、Ollama 都行）。
 
+也可以直接用 GitHub 仓库运行（需要本机有 git）：
+
+```bash
+npx -y github:1nfinite-dsh/dsh_use
+```
+
+或者用 Windows 一键脚本：
+
+```powershell
+irm https://raw.githubusercontent.com/1nfinite-dsh/dsh_use/main/scripts/install.ps1 | iex
+```
+
+手动运行：
+
 ```bash
 export OCS_LLM_BASE_URL=https://api.deepseek.com
 export OCS_LLM_API_KEY=sk-xxxx
