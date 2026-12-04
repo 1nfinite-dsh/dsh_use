@@ -2,6 +2,7 @@
 # Installs files to %USERPROFILE%\.dsh\ocs-toolkit
 # It does NOT modify the DSH profile or the registry.
 $ErrorActionPreference = 'Stop'
+try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch {}
 
 $dest = Join-Path $HOME '.dsh\ocs-toolkit'
 $here = if ($PSScriptRoot) { Split-Path -Parent $PSScriptRoot } else { '' }
