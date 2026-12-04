@@ -1,0 +1,3 @@
+- insert:
+    - id: ocs-answer-server
+      name: '@local/ocs-answer-server'

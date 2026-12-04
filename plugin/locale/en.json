@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "OCS answer server",
+    "description": "Fixed-port answer endpoint on 127.0.0.1:8789 backed by the running DSH model account.",
+    "detail": "docs/DETAIL.md"
+  }
+}

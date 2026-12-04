@@ -1,0 +1,29 @@
+{
+  "name": "ocs-answer-mcp",
+  "version": "1.0.0",
+  "description": "MCP server that answers OCS/学习通 quiz questions through a local DSH bridge or any OpenAI-compatible model.",
+  "type": "module",
+  "bin": {
+    "ocs-answer-mcp": "./mcp/server.mjs"
+  },
+  "files": [
+    "mcp",
+    "plugin",
+    "docs",
+    "scripts",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "mcp",
+    "ocs",
+    "chaoxing",
+    "xuexitong",
+    "dsh",
+    "quiz"
+  ],
+  "license": "MIT"
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "OCS 答题服务",
+    "description": "在 127.0.0.1:8789 提供固定端口的答题接口，使用当前 DSH 模型账号直接回答。",
+    "detail": "docs/DETAIL.md"
+  }
+}
