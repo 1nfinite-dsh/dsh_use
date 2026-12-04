@@ -12,20 +12,25 @@ Write-Host 'OCS answer toolkit installer' -ForegroundColor Cyan
 Write-Host "Target: $dest"
 Write-Host ''
 
-# Node check
 $node = Get-Command node -ErrorAction SilentlyContinue
 if (-not $node) {
   Write-Host '[!] Node.js not found. Install Node 18+ first: https://nodejs.org/' -ForegroundColor Yellow
   Write-Host '    (DSH ships its own runtime, but the MCP server needs a node command.)'
 }
 
+function Copy-Tree([string]$src, [string]$dst) {
+  if (Test-Path $dst) { Remove-Item $dst -Recurse -Force }
+  New-Item -ItemType Directory -Force -Path $dst | Out-Null
+  Copy-Item (Join-Path $src '*') $dst -Recurse -Force
+}
+
 New-Item -ItemType Directory -Force -Path $dest | Out-Null
 
 if ($localRepo) {
-  Copy-Item (Join-Path $here 'plugin') $dest -Recurse -Force
-  Copy-Item (Join-Path $here 'mcp') $dest -Recurse -Force
-  Copy-Item (Join-Path $here 'scripts') $dest -Recurse -Force
-  Copy-Item (Join-Path $here 'README.md') $dest -Force
+  Copy-Tree (Join-Path $here 'plugin') (Join-Path $dest 'plugin')
+  Copy-Tree (Join-Path $here 'mcp') (Join-Path $dest 'mcp')
+  Copy-Tree (Join-Path $here 'scripts') (Join-Path $dest 'scripts')
+  Copy-Item (Join-Path $here 'README.md') (Join-Path $dest 'README.md') -Force
   Write-Host '[OK] Copied from local repository.' -ForegroundColor Green
 } else {
   $zip = Join-Path $env:TEMP ('ocs-toolkit-' + [guid]::NewGuid().ToString('N') + '.zip')
@@ -34,10 +39,10 @@ if ($localRepo) {
   Invoke-WebRequest -Uri 'https://codeload.github.com/1nfinite-dsh/dsh_use/zip/refs/heads/main' -OutFile $zip -UseBasicParsing
   Expand-Archive -Path $zip -DestinationPath $tmp -Force
   $src = Get-ChildItem $tmp -Directory | Select-Object -First 1
-  Copy-Item (Join-Path $src.FullName 'plugin') $dest -Recurse -Force
-  Copy-Item (Join-Path $src.FullName 'mcp') $dest -Recurse -Force
-  Copy-Item (Join-Path $src.FullName 'scripts') $dest -Recurse -Force
-  Copy-Item (Join-Path $src.FullName 'README.md') $dest -Force
+  Copy-Tree (Join-Path $src.FullName 'plugin') (Join-Path $dest 'plugin')
+  Copy-Tree (Join-Path $src.FullName 'mcp') (Join-Path $dest 'mcp')
+  Copy-Tree (Join-Path $src.FullName 'scripts') (Join-Path $dest 'scripts')
+  Copy-Item (Join-Path $src.FullName 'README.md') (Join-Path $dest 'README.md') -Force
   Remove-Item $zip, $tmp -Recurse -Force -ErrorAction SilentlyContinue
   Write-Host '[OK] Downloaded.' -ForegroundColor Green
 }
