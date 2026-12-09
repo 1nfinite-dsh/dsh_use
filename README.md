@@ -69,6 +69,16 @@ tools/call install_dsh_plugin
 - 答案提交方式 `全部题目都搜到答案才提交`
 - 题库缓存功能建议关闭（中继/插件自己有缓存）
 
+## 可选后端：豆包桌面版
+
+如果你电脑上装了并登录了豆包，也可以不用 DSH 的模型通道，直接让豆包答题：
+
+1. 打开 `doubao/`，双击 `start.vbs`；
+2. 把 `doubao/ocs-bank.json` 粘到 OCS 题库配置；
+3. 之后题目会发给 `127.0.0.1:8790`，由桥接程序驱动豆包回答。
+
+细节、限制和排错见 [doubao/README.md](doubao/README.md)。
+
 ## 快速开始（只用 MCP，不装 DSH）
 
 需要 Node.js 18+，以及一个 OpenAI 兼容接口（DeepSeek、硅基流动、通义、OneAPI、Ollama 都行）。
@@ -172,6 +182,7 @@ irm https://raw.githubusercontent.com/1nfinite-dsh/dsh_use/main/scripts/install.
 .
 ├─ plugin/              DSH 答题插件（固定端口 8789）
 ├─ mcp/server.mjs       MCP stdio 服务
+├─ doubao/              豆包桌面版后端（CDP 驱动，8790）
 ├─ scripts/             安装脚本 + OCS 题库配置
 ├─ docs/                安装、架构、FAQ
 └─ README.md
