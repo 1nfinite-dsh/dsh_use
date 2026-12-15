@@ -144,6 +144,16 @@ class CDPClient {
 const cdp = new CDPClient()
 let chain = Promise.resolve()
 const cache = new Map()
+let lastAskedAt = 0
+
+// Rate limit: avoid rapid-fire questions that can trigger account risk control.
+async function pacedAnswer(q) {
+  const gap = 8000 + Math.floor(Math.random() * 4000)
+  const wait = Math.max(0, lastAskedAt + gap - Date.now())
+  if (wait > 0) await sleep(wait)
+  lastAskedAt = Date.now()
+  return handleAnswer(q)
+}
 
 async function lastAssistant() {
   const raw = await cdp.eval(`(() => {
@@ -284,7 +294,7 @@ const server = http.createServer(async (req, res) => {
   try { q = JSON.parse(raw || '{}') } catch { return json(res, 400, { error: 'invalid json' }) }
   if (!q.title) return json(res, 400, { error: 'title required' })
 
-  const job = chain.then(() => handleAnswer(q))
+  const job = chain.then(() => pacedAnswer(q))
   chain = job.catch(() => {})
   try {
     const out = await job

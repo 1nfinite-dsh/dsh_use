@@ -42,11 +42,14 @@ Write-Log '--- start ---'
 if (-not (Test-Cdp)) {
   $exe = Find-Doubao
   if (-not $exe) { Write-Log 'Doubao.exe not found'; exit 1 }
-  Get-Process Doubao -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-  Start-Sleep -Seconds 2
+  $running = Get-Process Doubao -ErrorAction SilentlyContinue
+  if ($running) {
+    Write-Log 'Doubao already running without CDP; close it manually and rerun'
+    exit 1
+  }
   Start-Process -FilePath $exe -ArgumentList '--remote-debugging-port=9222' -WorkingDirectory (Split-Path -Parent $exe)
   for ($i = 0; $i -lt 25; $i++) { if (Test-Cdp) { break }; Start-Sleep -Seconds 1 }
-  Write-Log 'doubao restarted with CDP'
+  Write-Log 'doubao started with CDP'
 }
 
 $cdp = Test-Cdp
