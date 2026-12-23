@@ -69,6 +69,17 @@ tools/call install_dsh_plugin
 - 答案提交方式 `全部题目都搜到答案才提交`
 - 题库缓存功能建议关闭（中继/插件自己有缓存）
 
+## 准确率模式（推荐）
+
+不想让模型“猜”，可以加一层 `accuracy/accuracy-gate.mjs`（8791）：
+
+- 已验证题库直接命中；
+- 否则把选项乱序问 3 遍模型，3 遍一致才填；
+- Bing/百度/360 搜索交叉核对，冲突不填；
+- 验证不过返回空答案，配合 OCS「全部搜到才提交」不会乱交。
+
+详见 [docs/accuracy.md](docs/accuracy.md)。实测 1~2 秒/题，只有验证通过才填。
+
 ## 可选后端：豆包桌面版（实验，注意风控）
 
 如果你电脑上装了并登录了豆包，也可以让豆包答题；但**高频连续提问可能导致豆包账号被退出登录**，不建议整份作业/考试使用，优先用上面的 DSH 后端。
@@ -182,9 +193,10 @@ irm https://raw.githubusercontent.com/1nfinite-dsh/dsh_use/main/scripts/install.
 .
 ├─ plugin/              DSH 答题插件（固定端口 8789）
 ├─ mcp/server.mjs       MCP stdio 服务
+├─ accuracy/            准确率门禁（8789 → 8791）
 ├─ doubao/              豆包桌面版后端（CDP 驱动，8790）
 ├─ scripts/             安装脚本 + OCS 题库配置
-├─ docs/                安装、架构、FAQ
+├─ docs/                安装、架构、FAQ、准确率方案
 └─ README.md
 ```
 
