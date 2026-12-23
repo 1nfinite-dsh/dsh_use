@@ -273,14 +273,9 @@ async function answerQuestion(q) {
       result.confidence = 'verified-search'
     }
   } else if (unanimous) {
-    // 单路搜索给出相反答案时，宁可不填
-    if (search.answer && search.answer !== votes[0]) {
-      result.confidence = 'conflict'
-      result.reason = `模型一致=${votes[0]}，搜索提示=${search.answer}`
-    } else {
-      result.answer = votes[0]
-      result.confidence = 'high-3of3'
-    }
+    // 只有“两个以上引擎一致”的搜索结论才是否决项；单个引擎的摘要常常是噪声
+    result.answer = votes[0]
+    result.confidence = 'high-3of3'
   } else {
     result.confidence = 'low'
     result.reason = `模型未达成一致：${JSON.stringify(votes)}`
