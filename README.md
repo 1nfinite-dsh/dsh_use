@@ -76,7 +76,8 @@ tools/call install_dsh_plugin
 - 已验证题库直接命中；
 - 否则把选项乱序问 3 遍模型，3 遍一致才填；
 - Bing/百度/360 搜索交叉核对，冲突不填；
-- 验证不过返回空答案，配合 OCS「全部搜到才提交」不会乱交。
+- 验证不过时，自动去浏览器里的豆包网页（`doubao-web/`，8792）问一次作为兜底；
+- 配合 OCS「全部搜到才提交」不会乱交。
 
 详见 [docs/accuracy.md](docs/accuracy.md)。实测 1~2 秒/题，只有验证通过才填。
 
@@ -194,6 +195,7 @@ irm https://raw.githubusercontent.com/1nfinite-dsh/dsh_use/main/scripts/install.
 ├─ plugin/              DSH 答题插件（固定端口 8789）
 ├─ mcp/server.mjs       MCP stdio 服务
 ├─ accuracy/            准确率门禁（8789 → 8791）
+├─ doubao-web/          浏览器豆包兜底（CDP 9333 → 8792）
 ├─ doubao/              豆包桌面版后端（CDP 驱动，8790）
 ├─ scripts/             安装脚本 + OCS 题库配置
 ├─ docs/                安装、架构、FAQ、准确率方案

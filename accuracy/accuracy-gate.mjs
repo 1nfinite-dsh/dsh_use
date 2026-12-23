@@ -13,6 +13,7 @@ const BRIDGE = process.env.ACCURACY_BRIDGE || 'http://127.0.0.1:8789/answer'
 const BANK_FILE = path.join(HERE, 'verified-bank.json')
 const SEARCH_ENABLED = process.env.ACCURACY_SEARCH !== '0'
 const PASSES = Math.max(1, Number(process.env.ACCURACY_PASSES || 3))
+const DOUBAO_WEB = process.env.ACCURACY_DOUBAO_WEB || 'http://127.0.0.1:8792/answer'
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
@@ -118,6 +119,19 @@ async function callBridge(title, options, type) {
   const data = await res.json().catch(() => ({}))
   if (!res.ok || !data.answer) throw new Error(data.error || `bridge ${res.status}`)
   return String(data.answer).trim()
+}
+
+async function askDoubaoWeb(q) {
+  if (!DOUBAO_WEB) throw new Error('no doubao web configured')
+  const res = await fetch(DOUBAO_WEB, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ title: q.title, options: q.options || '', type: normType(q.type) }),
+    signal: AbortSignal.timeout(120000),
+  })
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok || !data.answer) throw new Error(data.error || `doubao web ${res.status}`)
+  return data
 }
 
 async function modelVote(q, type, opts) {
@@ -281,6 +295,22 @@ async function answerQuestion(q) {
     result.reason = `模型未达成一致：${JSON.stringify(votes)}`
   }
 
+  // 门禁没有答案时，问浏览器里的豆包兜底（只在原先会留空时触发）
+  if (!result.answer && DOUBAO_WEB) {
+    try {
+      const d = await askDoubaoWeb(q)
+      if (d.answer) {
+        const ans = String(d.answer)
+        result.doubao = { answer: ans, model: d.model || 'doubao-web', ms: d.ms, raw: d.raw }
+        result.answer = ans
+        result.source = 'doubao-web'
+        result.confidence = votes.includes(ans) ? 'doubao+model' : 'doubao-web-fallback'
+      }
+    } catch (e) {
+      result.doubao = { error: String(e.message || e) }
+    }
+  }
+
   // 无答案时不缓存，方便下次重试
   return result
 }
@@ -292,6 +322,7 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, {
         ok: true, service: 'accuracy-gate', port: PORT, passes: PASSES,
         search: SEARCH_ENABLED, bankSize: Object.keys(loadBank()).length,
+        doubaoWeb: DOUBAO_WEB,
       })
     }
     if (u.pathname === '/fix') {
